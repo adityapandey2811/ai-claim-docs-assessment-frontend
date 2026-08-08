@@ -10,3 +10,4 @@ yarn-error.log*
 .pnp.*
 # optional eslint cache
 .eslintcache
+.env
