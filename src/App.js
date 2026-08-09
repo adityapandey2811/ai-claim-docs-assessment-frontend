@@ -16,6 +16,9 @@ function App() {
   const formatValue = (value) =>
     value !== null && value !== undefined && String(value).trim() !== '' ? String(value) : '—';
 
+  const getDocName = (documentId) =>
+    claim?.documents?.find((d) => d.id === documentId)?.fileName || documentId;
+
   const setBanner = (message, kind) => {
     setStatus(message);
     setStatusKind(kind);
@@ -118,6 +121,13 @@ function App() {
   return (
     <div className="desk">
       <div className="desk-texture" aria-hidden="true" />
+
+      {loading && (
+        <div className="loading-overlay" role="status" aria-live="polite">
+          <div className="spinner" aria-hidden="true" />
+          <div className="loading-label">{status || 'Working…'}</div>
+        </div>
+      )}
 
       <header className="letterhead">
         <div className="letterhead-mark" aria-hidden="true">
@@ -250,41 +260,33 @@ function App() {
 
               <div className="receipt-block">
                 <h3>Documents</h3>
-                <ul className="flag-list">
-                  {claim.documents?.map((doc) => (
-                    <li key={doc.id}>{doc.fileName}</li>
-                  ))}
-                </ul>
-              </div>
-
-              <div className="receipt-block">
-                <h3>Classification</h3>
-                {claim.classifications?.length ? (
+                {claim.documents?.length ? (
                   <ul className="flag-list">
-                    {claim.classifications.map((classification) => (
-                      <li key={classification.documentId}>
-                        {classification.documentType} — {Math.round(classification.confidence * 100)}% confident
-                      </li>
-                    ))}
+                    {claim.documents.map((doc) => {
+                      const classification = claim.classifications?.find((c) => c.documentId === doc.id);
+                      const validation = claim.validations?.find((v) => v.documentId === doc.id);
+                      return (
+                        <li key={doc.id}>
+                          <div>{doc.fileName}</div>
+                          <div className="doc-meta">
+                            {classification ? (
+                              <span>{classification.documentType} — {Math.round(classification.confidence * 100)}% confident</span>
+                            ) : (
+                              <span className="meta-muted">Unclassified</span>
+                            )}
+                            <span> · </span>
+                            {validation ? (
+                              <span>{validation.valid ? 'Valid' : 'Invalid'}{validation.reasons?.length ? ` — ${validation.reasons.join('; ')}` : ''}</span>
+                            ) : (
+                              <span className="meta-muted">Unvalidated</span>
+                            )}
+                          </div>
+                        </li>
+                      );
+                    })}
                   </ul>
                 ) : (
-                  <p className="all-clear">No classification details available yet.</p>
-                )}
-              </div>
-
-              <div className="receipt-block">
-                <h3>Validation</h3>
-                {claim.validations?.length ? (
-                  <ul className="flag-list">
-                    {claim.validations.map((validation) => (
-                      <li key={validation.documentId}>
-                        {validation.documentId}: {validation.valid ? 'Valid' : 'Invalid'}
-                        {validation.reasons?.length ? ` — ${validation.reasons.join('; ')}` : ''}
-                      </li>
-                    ))}
-                  </ul>
-                ) : (
-                  <p className="all-clear">No validation details available yet.</p>
+                  <p className="all-clear">No documents available.</p>
                 )}
               </div>
 

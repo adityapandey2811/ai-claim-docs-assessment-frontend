@@ -672,3 +672,44 @@ button:focus-visible {
     padding: 22px;
   }
 }
+
+/* Loading overlay and spinner */
+.loading-overlay {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  background: rgba(0, 0, 0, 0.35);
+  z-index: 9999;
+}
+.spinner {
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  border: 6px solid rgba(250, 246, 237, 0.12);
+  border-top-color: var(--paper);
+  animation: spin 1s linear infinite;
+  box-shadow: 0 6px 18px rgba(0,0,0,0.4);
+}
+.loading-label {
+  margin-top: 12px;
+  color: var(--paper);
+  font-family: var(--font-mono);
+  font-weight: 600;
+}
+
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
+
+.doc-meta {
+  margin-top: 6px;
+  font-size: 0.85rem;
+  color: var(--ink-soft);
+}
+.doc-meta .meta-muted {
+  color: var(--ink-soft);
+  opacity: 0.9;
+}
